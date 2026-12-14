@@ -31,7 +31,11 @@ You need a Databricks workspace with Unity Catalog and serverless compute, a cat
 8. **Configure ZeroOps** within 24 hours of the failed run, because it only looks back that far:
    1. In the sidebar, go to **Jobs & Pipelines** → **Open ZeroOps**.
    2. Click **Configure**.
-   3. In the Genie Code chat, enter `all owned jobs`. This makes ZeroOps monitor every job you own, not only the two in this demo.
+   3. In the Genie Code chat, enter `only my owned jobs, no schemas`. This makes ZeroOps monitor every job you own, not only the two in this demo.
+   4. Check that the configuration card shows 0 schemas.
+
+   > **Cost warning:** ZeroOps can also monitor schemas. Adding a schema turns on Data Quality Monitoring (Anomaly Detection) for it, which costs extra DBUs. In one setup, it was turned on for all 19 schemas the user owned. This demo only needs jobs. If schemas were added, ask Genie Code to remove them and to turn off Data Quality Monitoring on them.
+
 9. Open the insight for the gold job and follow [On camera](#on-camera) from step 3 to review the root cause, create the PR and get gold green again.
 
 When ZeroOps proposes a fix, open the pull request against **your fork**. GitHub may suggest this repo as the base by default.
@@ -68,7 +72,7 @@ databricks bundle run gold_daily_revenue   # red: price cannot be resolved
 ## On camera
 
 1. Sidebar → **Jobs & Pipelines** → **Open ZeroOps**
-2. **Configure** → in the Genie Code chat: `all owned jobs`
+2. **Configure** → in the Genie Code chat: `only my owned jobs, no schemas` (schemas add Data Quality Monitoring costs)
 3. Open the insight → walk through what failed, the root cause and the proposed fix
 4. **Create PR** → push to a **new branch** (not `main`, which would commit directly and skip review) → open the PR from the link → merge
 5. `databricks bundle run gold_daily_revenue` → green. The insight auto-resolves after the next successful run, usually within ~15 min.
