@@ -1,0 +1,25 @@
+bundle:
+  name: zeroops_demo
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catalog that holds the demo schema
+    default: main
+  git_url:
+    description: HTTPS URL of the GitHub repo that contains this bundle (bundle at repo root)
+  git_branch:
+    description: Branch the jobs run from
+    default: main
+
+targets:
+  dev:
+    mode: development
+    default: true
+    # workspace:
+    #   host: https://<your-workspace>.cloud.databricks.com
+    variables:
+      git_url: https://github.com/Krijztianj/zeroops-demo
+      catalog: dev_demo_catalog

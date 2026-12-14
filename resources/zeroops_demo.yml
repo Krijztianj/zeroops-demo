@@ -1,0 +1,46 @@
+# Two separate jobs on purpose: the failure shows up downstream (gold),
+# but the root cause is a schema change upstream (bronze). That's the
+# cross-asset trace we want ZeroOps to make.
+#
+# Both jobs run from Git (git_source), not from the deployed workspace files.
+# ZeroOps can only read the code and open a PR for jobs that run from Git.
+
+resources:
+  schemas:
+    zeroops_demo:
+      catalog_name: ${var.catalog}
+      name: zeroops_demo
+      comment: Genie ZeroOps demo
+
+  jobs:
+    bronze_orders:
+      name: zeroops_demo_bronze_orders
+      description: Upstream. Generates synthetic orders into the orders table.
+      git_source:
+        git_url: ${var.git_url}
+        git_provider: gitHub
+        git_branch: ${var.git_branch}
+      tasks:
+        - task_key: bronze_orders
+          notebook_task:
+            notebook_path: src/bronze_orders
+            source: GIT
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${resources.schemas.zeroops_demo.name}
+
+    gold_daily_revenue:
+      name: zeroops_demo_gold_daily_revenue
+      description: Downstream. Aggregates orders into daily revenue per country.
+      git_source:
+        git_url: ${var.git_url}
+        git_provider: gitHub
+        git_branch: ${var.git_branch}
+      tasks:
+        - task_key: gold_daily_revenue
+          notebook_task:
+            notebook_path: src/gold_daily_revenue
+            source: GIT
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${resources.schemas.zeroops_demo.name}
