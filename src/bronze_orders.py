@@ -21,7 +21,7 @@ orders = spark.range(5000).select(
     F.expr("date_add(current_date(), -cast(rand() * 30 AS INT))").alias("order_date"),
     F.expr("element_at(array('DK', 'SE', 'NO', 'FI'), cast(rand() * 4 AS INT) + 1)").alias("country"),
     F.expr("cast(rand() * 5 AS INT) + 1").alias("quantity"),
-    F.round(F.rand() * 490 + 10, 2).alias("price"),
+    F.round(F.rand() * 490 + 10, 2).alias("amount"),
 )
 
 # COMMAND ----------
