@@ -7,12 +7,41 @@ Two jobs that run from Git:
 
 The break: a "refactor" commit renames `price` to `amount` in bronze. Bronze stays green, because `overwriteSchema` hides the change. Gold goes red. The failure is in gold, but the root cause is a commit in bronze.
 
+## Try it yourself
+
+You need a Databricks workspace with Unity Catalog and serverless compute, a catalog you can create schemas in, the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/install.html) and a GitHub account.
+
+1. **Fork this repo** and clone your fork. The jobs pull their code from GitHub, so you need a copy you can push to.
+2. In `databricks.yml`, under `targets.dev.variables`, set `git_url` to your fork and `catalog` to your own catalog.
+3. **Start from the working version.** This repo may be in its broken state. If `src/bronze_orders.py` says `alias("amount")`, change it back to `alias("price")`:
+
+   ```bash
+   sed -i.bak 's/alias("amount")/alias("price")/' src/bronze_orders.py && rm src/bronze_orders.py.bak
+   ```
+
+4. Commit and push to `main` in your fork:
+
+   ```bash
+   git commit -am "Set up my own copy" && git push
+   ```
+
+5. Log in with `databricks auth login --host https://<your-workspace-url>`.
+6. Do steps 1 and 2 of the [one-time setup](#one-time-setup): turn on the preview and add a Git credential.
+7. Run all the commands in [Before recording](#before-recording-within-24-h-of-filming), so that gold ends up failing. You don't have to record anything.
+8. **Configure ZeroOps** within 24 hours of the failed run, because it only looks back that far:
+   1. In the sidebar, go to **Jobs & Pipelines** → **Open ZeroOps**.
+   2. Click **Configure**.
+   3. In the Genie Code chat, enter `all owned jobs`. This makes ZeroOps monitor every job you own, not only the two in this demo.
+9. Open the insight for the gold job and follow [On camera](#on-camera) from step 3 to review the root cause, create the PR and get gold green again.
+
+When ZeroOps proposes a fix, open the pull request against **your fork**. GitHub may suggest this repo as the base by default.
+
 ## One-time setup
 
 1. **Turn on the preview** (workspace admin): avatar (top right) → **Previews** → find **Genie ZeroOps** → toggle **On**.
 2. **Add a Git credential**: avatar → **Settings** → **User** → **Linked accounts** → **Git integration** → provider **GitHub** → sign in or paste a PAT. The PAT needs read access to the repo, plus write access if ZeroOps should push the fix branch.
 3. **Push this folder as the root of a GitHub repo**, e.g. `zeroops-demo`.
-4. Set `git_url` in `databricks.yml` (`targets.dev.variables`). Change `catalog` too if you don't have `main`.
+4. Set `git_url` in `databricks.yml` (`targets.dev.variables`). Change `catalog` too, to one where you can create schemas.
 
 ## Before recording (within 24 h of filming)
 
@@ -47,7 +76,8 @@ databricks bundle run gold_daily_revenue   # red: price cannot be resolved
 ## Reset for another take
 
 ```bash
-git revert --no-edit HEAD && git push   # restores price (also undoes a merged fix if you revert that commit)
+# Restores price by reverting the latest refactor commit. If you merged a fix, revert that commit first.
+git revert --no-edit "$(git log -1 --format=%H --grep='^refactor: align order columns')" && git push
 databricks bundle run bronze_orders
 databricks bundle run gold_daily_revenue
 ```
